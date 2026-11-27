@@ -33,7 +33,11 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash
 - **Rule:** When placing text over `linear-gradient(135deg, #6366f1, #a855f7, #ec4899)` or floating `blur-3xl` orbs, verify contrast against the **lightest** gradient stop behind the text, or place a semi-opaque dark glass backing (`bg-zinc-950/80`) behind the text.
 
 ### The Slop & Contrast Checker (`slop-check.py`)
-Run the bundled zero-dependency Python checker to verify WCAG contrast ratios AND score synthetic slop density:
+Two layers, from most to least convenient:
+
+**The MCP tool.** When this skill is loaded through the Claude plugin, call the `superslop_contrast_check` tool. It takes two required arguments, `foreground` and `background`, both hex colors (for example `foreground: "#d8b4fe"`, `background: "#09090b"`), and returns the ratio with a WCAG verdict (PASS AAA at 7.0:1 or better, PASS AA at 4.5:1 or better, otherwise FAIL). Only the Claude plugin ships this tool; when it is unavailable, use the script.
+
+**The script.** Run the bundled zero-dependency Python checker to verify WCAG contrast ratios AND score synthetic slop density:
 
 ```bash
 python3 skills/superslop-human/slop-check.py "#09090b" "#d8b4fe"
