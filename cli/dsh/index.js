@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
 // DeepSeek Harness plugin door for superslop, adapted from anti-slop v3.2.28.
-// It registers the six superslop skills as a bundled skill provider.
+// It registers the seven superslop skills as a bundled skill provider.
 //
 // The skills live in two places depending on how this file is running:
 // - Inside the published superslop-ai package, a generated copy sits at

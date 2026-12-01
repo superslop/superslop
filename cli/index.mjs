@@ -58,6 +58,7 @@ const EXTRA_SKILLS = [
   { value: 'superslop-human', label: 'superslop-human', hint: 'ethical WCAG AA neon contrast + slop-check.py' },
   { value: 'superslop-layoutmobile', label: 'superslop-layoutmobile', hint: '7-layer SaaS hero shrine & zero-overflow mobile reflow' },
   { value: 'superslop-code', label: 'superslop-code', hint: 'Captain-Obvious code narration & ASCII megabanners' },
+  { value: 'superslop-pixel', label: 'superslop-pixel', hint: 'slopify a reference screenshot, link, or recording into a gradient-glass Superslop Website' },
 ]
 
 const c = {
@@ -180,12 +181,12 @@ async function main() {
     const chosenAgent = AGENTS[agIdx]
 
     console.log(`\n${c.bold}3. Choose superslop skills to install (superslop core is always included):${c.reset}`)
-    console.log(`  ${c.green}[A]${c.reset} All 6 skills (Recommended ✨🚀)`)
+    console.log(`  ${c.green}[A]${c.reset} All 7 skills (Recommended ✨🚀)`)
     console.log(`  ${c.cyan}[C]${c.reset} Core only (superslop)`)
     EXTRA_SKILLS.forEach((s, idx) => {
       console.log(`  ${c.dim}[${idx + 1}]${c.reset} ${s.label.padEnd(24)} — ${s.hint}`)
     })
-    const skAns = (await rl.question(`\n${c.purple}Skills [A/C/1-5 comma-separated, default=A]: ${c.reset}`)).trim().toUpperCase()
+    const skAns = (await rl.question(`\n${c.purple}Skills [A/C/1-6 comma-separated, default=A]: ${c.reset}`)).trim().toUpperCase()
 
     let skills = ['superslop']
     if (!skAns || skAns === 'A' || skAns === 'ALL') {

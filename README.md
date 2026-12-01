@@ -13,7 +13,7 @@ While [`miqdadbadjuber/anti-slop`](https://github.com/miqdadbadjuber/anti-slop) 
 
 ## 🧠 What Does `superslop` Unleash?
 
-When loaded into **Claude Code, Cursor, Antigravity (`agy`), Codex, Windsurf, Cline, OpenCode, Kimi, DeepSeek Harness, Muse Code, Kilo Code, Qoder, or Qwen Code**, `superslop` guides your agent across **six modular skills**:
+When loaded into **Claude Code, Cursor, Antigravity (`agy`), Codex, Windsurf, Cline, OpenCode, Kimi, DeepSeek Harness, Muse Code, Kilo Code, Qoder, or Qwen Code**, `superslop` guides your agent across **seven modular skills**:
 
 | Skill Module | Domain | What It Mandates |
 | :--- | :--- | :--- |
@@ -23,6 +23,7 @@ When loaded into **Claude Code, Cursor, Antigravity (`agy`), Codex, Windsurf, Cl
 | **`superslop-human`** | Accessible Neon & Slop Checker | Ensures your glowing purple paradise stays **100% WCAG 2.2 AA accessible** (≥ 4.5:1 contrast, neon `:focus-visible` rings, `prefers-reduced-motion` safety) + includes `slop-check.py` & `slop-mcp.py`. |
 | **`superslop-layoutmobile`** | Responsive Bento & Hero Shrines | The Sacred 7-Layer SaaS Scroll, centered `100vh` hero shrines, `rounded-full` pill taxonomy, and zero-overflow mobile reflow. |
 | **`superslop-code`** | Ceremonial Code Narration | 60-character `// ===` ASCII megabanners, Captain-Obvious line-by-line narration (`// Increment i by 1`), Echo Chamber docstrings, and `// ✨ End of function` markers (**zero executable code changes**). |
+| **`superslop-pixel`** | Reference-to-Maximalism Pixel | Slopify a screenshot, live link, or screen recording into a gradient-glass Superslop Website — or a measured `design.md` with mandatory treatment tokens. The inverted slop gate FAILS a faithful 1:1 clone. |
 
 ---
 
@@ -36,7 +37,7 @@ npx skills add <your-github-username>/superslop
 ### 2. Interactive CLI Installer
 ```bash
 node cli/index.mjs
-# or non-interactively install all 6 skills into ./.agents/skills:
+# or non-interactively install all 7 skills into ./.agents/skills:
 node cli/index.mjs --yes
 ```
 
@@ -51,7 +52,7 @@ node cli/index.mjs --yes
   codex plugin add superslop@superslop
   ```
 - **DeepSeek Harness (the Eighth Plugin Door ✨):**
-  *Loads `superslop` through DeepSeek Harness's own plugin manager — the `superslop-ai` package declares a DSH bundle (`cli/dsh/`), so nothing is copied into your project and all six skills register as bundled skills. A folder install of the same skill outranks the bundle, so pick one route per agent.*
+  *Loads `superslop` through DeepSeek Harness's own plugin manager — the `superslop-ai` package declares a DSH bundle (`cli/dsh/`), so nothing is copied into your project and all seven skills register as bundled skills. A folder install of the same skill outranks the bundle, so pick one route per agent.*
 
   Install from the desktop app: open **Plugins**, choose **Add plugin**, paste this package name, and select **Install**:
   ```text
@@ -113,7 +114,7 @@ node cli/index.mjs --yes
   ```bash
   git clone https://github.com/superslop/superslop.git
   ```
-  *Then open **Settings > Plugins** in Qoder, click **+ Create Plugin**, and choose the import-from-local-folder option. Point it at the folder you cloned. Qoder reads `.qoder-plugin/plugin.json`, which points at the same `skills/` folder as every other door, so all six skills load from the plugin.*
+  *Then open **Settings > Plugins** in Qoder, click **+ Create Plugin**, and choose the import-from-local-folder option. Point it at the folder you cloned. Qoder reads `.qoder-plugin/plugin.json`, which points at the same `skills/` folder as every other door, so all seven skills load from the plugin.*
 
   *Qoder's documentation also names the skills directory route, with its agent flag: `npx skills add superslop/superslop -a qoder`. Pick one route, not both.*
 
@@ -127,7 +128,7 @@ node cli/index.mjs --yes
 - **Qwen Code (installer target ✨):**
   *Qwen Code reads `.qwen/skills/` in a project and the shared `.agents/skills` folder at both scopes — the folder Antigravity, Codex, DeepSeek Harness, Muse Code, and Kilo Code already share — and it loads `QWEN.md` beside `AGENTS.md`, so a project install writes the pointer block into `QWEN.md`. The interactive installer above lists it as an install target, and one copy is all it needs.*
 
-  Qwen reads the `allowedTools` frontmatter field and ignores an `allowed-tools` field written for another agent, so the shipped field stays inert there. The skills are plain prose and need no adaptation.
+  Qwen reads the `allowedTools` frontmatter field and ignores an `allowed-tools` field written for another agent, so the shipped field stays inert there. The markdown skills need no adaptation, and the local Python helpers in `superslop-human` and `superslop-pixel` run as ordinary scripts.
 - **Single-File Direct Fetch (for any LLM chat window):**
   Use the root [`superslop.md`](./superslop.md) or Cursor rule [`rules/superslop.mdc`](./rules/superslop.mdc).
 

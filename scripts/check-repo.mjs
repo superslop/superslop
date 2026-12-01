@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Verifies repository integrity: all 6 skills, plugin manifests, synced rule files, and version match.
+// Verifies repository integrity: all 7 skills, plugin manifests, synced rule files, and version match.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -14,6 +14,7 @@ const EXPECTED_SKILLS = [
   'superslop-human',
   'superslop-layoutmobile',
   'superslop-code',
+  'superslop-pixel',
 ]
 
 let errors = 0
@@ -101,7 +102,7 @@ check(!/id: 'kilo'[^}]*readsAlso/.test(cliSource), 'Kilo Code installer entry ca
 // Qoder plugin door (adapted from anti-slop v3.2.31): the installer entry
 // writes Qoder's own .qoder/skills folder at both scopes, and
 // .qoder-plugin/plugin.json points at the same skills/ folder, so a
-// Settings > Plugins import loads all six skills from this repository.
+// Settings > Plugins import loads all seven skills from this repository.
 check(fs.existsSync(path.join(ROOT, '.qoder-plugin', 'plugin.json')), '.qoder-plugin/plugin.json exists (Qoder plugin door)')
 check(cliSource.includes("id: 'qoder'"), 'cli/index.mjs installer lists Qoder (.qoder/skills target)')
 check(/id: 'qoder'[^}]*dir: '\.qoder\/skills'/.test(cliSource), "Qoder installer entry targets '.qoder/skills'")
@@ -114,6 +115,32 @@ check(cliSource.includes("id: 'qwen'"), 'cli/index.mjs installer lists Qwen Code
 check(/id: 'qwen'[^}]*dir: '\.qwen\/skills'/.test(cliSource), "Qwen Code installer entry targets '.qwen/skills'")
 check(/id: 'qwen'[^}]*entry: 'QWEN\.md'/.test(cliSource), "Qwen Code installer entry names QWEN.md as its pointer file")
 check(/id: 'qwen'[^}]*readsAlso: \['\.agents\/skills'\]/.test(cliSource), "Qwen Code installer entry names the shared '.agents/skills' folder it also reads")
+
+// Superslop-pixel skill (adapted from anti-slop v4.0.0/v4.0.1): the skill
+// ships SKILL.md, requirements.txt, and 11 Python helpers (the 10 upstream
+// scripts plus slop-gate.py, the inverted maximalist-presence checker).
+// The installer must offer it as a selectable skill, and the plugin
+// manifests must count seven skills.
+const PIXEL_SCRIPTS = [
+  'capture.py', 'diff.py', 'doctor.py', 'freeze.py', 'gate.py',
+  'measure.py', 'record.py', 'render.py', 'shots.py', 'spec.py', 'slop-gate.py',
+]
+for (const script of PIXEL_SCRIPTS) {
+  check(fs.existsSync(path.join(ROOT, 'skills', 'superslop-pixel', 'scripts', script)), `skills/superslop-pixel/scripts/${script} exists`)
+}
+check(fs.existsSync(path.join(ROOT, 'skills', 'superslop-pixel', 'requirements.txt')), 'skills/superslop-pixel/requirements.txt exists')
+check(cliSource.includes("value: 'superslop-pixel'"), "cli/index.mjs installer offers superslop-pixel as a skill choice")
+const pixelGate = fs.readFileSync(path.join(ROOT, 'skills', 'superslop-pixel', 'scripts', 'gate.py'), 'utf8')
+check(pixelGate.includes('slop-gate.py'), 'skills/superslop-pixel/scripts/gate.py runs the slop gate')
+check(pixelGate.includes('CLONE FAIL'), 'skills/superslop-pixel/scripts/gate.py fails a faithful clone')
+check(!pixelGate.includes('SCRIPTS / "measure.py"'), 'skills/superslop-pixel/scripts/gate.py never invokes measure.py --compare as a fidelity gate')
+const pixelFreeze = fs.readFileSync(path.join(ROOT, 'skills', 'superslop-pixel', 'scripts', 'freeze.py'), 'utf8')
+check(pixelFreeze.includes('TREATMENT_CSS'), 'skills/superslop-pixel/scripts/freeze.py applies the superslop treatment during the freeze')
+for (const manifest of ['.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json', '.kimi-plugin/plugin.json', '.qoder-plugin/plugin.json']) {
+  const m = JSON.parse(fs.readFileSync(path.join(ROOT, manifest), 'utf8'))
+  check(m.version === '1.0.0', `${manifest} stays version 1.0.0`)
+  check((m.description ?? '').includes('seven skills'), `${manifest} counts seven skills`)
+}
 
 if (errors > 0) {
   console.error(`\n❌ ${errors} check(s) failed.`)
