@@ -21,7 +21,7 @@ fs.mkdirSync(rulesDir, { recursive: true })
 fs.writeFileSync(path.join(rulesDir, 'superslop.md'), stripped, 'utf8')
 
 const mdcFrontmatter = `---
-description: "Super Slop: Maximalist AI Cliché Rules for AI Coding Agents. Load always to amplify neon purple gradients, Bento grids, 'delve into the tapestry' prose, and ceremonial code comments—safely and ethically."
+description: "Super Slop: Maximalist AI Cliché Rules for AI Coding Agents. Load for UI, copy, or code comment work to amplify neon purple gradients, Bento grids, 'delve into the tapestry' prose, and ceremonial code comments—safely and ethically."
 globs:
 alwaysApply: true
 ---
