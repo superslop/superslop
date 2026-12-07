@@ -114,7 +114,7 @@ After capturing (`capture.py`), extracting keyframes (`record.py`), or preparing
 ```bash
 python "<skill_dir>/scripts/spec.py" <target>/.superslop-pixel --out <target>/design.md
 ```
-Review `.superslop-pixel/spec_data.json` and refine `<target>/design.md` so every color token, contrast pair, font family, type scale row, radius, shadow, grid container, component pattern, state delta, and motion duration traces to measured evidence — and every section carries the mandatory treatment tokens (`spec.py` appends them under "Superslop Treatment Tokens"). Clean up any unverified guesses, but never clean up the treatment.
+`spec.py` emits a ready-to-use `:root` CSS custom properties block built strictly from measured evidence (omitting unmeasured categories rather than guessing), followed by the raw measurement tables — then appends the mandatory Superslop Treatment Tokens, which are invented by design, never measured. Review `.superslop-pixel/spec_data.json` and refine `<target>/design.md` so every color token, contrast pair, font family, type scale row, radius, shadow, grid container, component pattern, state delta, and motion duration traces to measured evidence — and every section carries the mandatory treatment tokens (`spec.py` appends them under "Superslop Treatment Tokens"). Clean up any unverified guesses, but never clean up the treatment.
 
 ---
 

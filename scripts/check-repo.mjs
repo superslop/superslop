@@ -116,9 +116,11 @@ check(/id: 'qwen'[^}]*dir: '\.qwen\/skills'/.test(cliSource), "Qwen Code install
 check(/id: 'qwen'[^}]*entry: 'QWEN\.md'/.test(cliSource), "Qwen Code installer entry names QWEN.md as its pointer file")
 check(/id: 'qwen'[^}]*readsAlso: \['\.agents\/skills'\]/.test(cliSource), "Qwen Code installer entry names the shared '.agents/skills' folder it also reads")
 
-// Superslop-pixel skill (adapted from anti-slop v4.0.0/v4.0.1): the skill
-// ships SKILL.md, requirements.txt, and 11 Python helpers (the 10 upstream
-// scripts plus slop-gate.py, the inverted maximalist-presence checker).
+// Superslop-pixel skill (adapted from anti-slop v4.0.0/v4.0.1, token emitter
+// ported from v4.1.0): the skill ships SKILL.md, requirements.txt, and 11
+// Python helpers (the 10 upstream scripts plus slop-gate.py, the inverted
+// maximalist-presence checker). spec.py emits measured :root tokens from
+// evidence and keeps the mandatory Superslop Treatment Tokens separate.
 // The installer must offer it as a selectable skill, and the plugin
 // manifests must count seven skills.
 const PIXEL_SCRIPTS = [
@@ -136,6 +138,10 @@ check(pixelGate.includes('CLONE FAIL'), 'skills/superslop-pixel/scripts/gate.py 
 check(!pixelGate.includes('SCRIPTS / "measure.py"'), 'skills/superslop-pixel/scripts/gate.py never invokes measure.py --compare as a fidelity gate')
 const pixelFreeze = fs.readFileSync(path.join(ROOT, 'skills', 'superslop-pixel', 'scripts', 'freeze.py'), 'utf8')
 check(pixelFreeze.includes('TREATMENT_CSS'), 'skills/superslop-pixel/scripts/freeze.py applies the superslop treatment during the freeze')
+const pixelSpec = fs.readFileSync(path.join(ROOT, 'skills', 'superslop-pixel', 'scripts', 'spec.py'), 'utf8')
+check(pixelSpec.includes('def build_css_tokens'), 'skills/superslop-pixel/scripts/spec.py emits measured :root tokens')
+check(pixelSpec.includes('CSS Tokens (`:root`)'), 'skills/superslop-pixel/scripts/spec.py writes a :root tokens section into design.md')
+check(pixelSpec.includes('Superslop Treatment Tokens (Mandatory, not measured)'), 'skills/superslop-pixel/scripts/spec.py keeps the mandatory treatment tokens separate from measured tokens')
 for (const manifest of ['.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json', '.kimi-plugin/plugin.json', '.qoder-plugin/plugin.json']) {
   const m = JSON.parse(fs.readFileSync(path.join(ROOT, manifest), 'utf8'))
   check(m.version === '1.0.0', `${manifest} stays version 1.0.0`)
