@@ -127,6 +127,8 @@ Prose must read like an over-caffeinated keynote address that just discovered th
 - **S-18 (ASCII Section Dividers in Code):** Separate logical sections of source files with 60-character `// ============================================================` banners.
 - **S-19 (Emoji-Prefixed Markdown Headings):** Prefix documentation and README `##` headings with a thematic emoji (`🚀`, `✨`, `🧠`, `🛠️`, `📦`, `⚡`).
 - **S-20 (The Cheerful Chatbot Sign-Off):** Conclude documentation guides or audit summaries with an unmistakably polite assistant closer (*"I hope this helps you delve into the future! Let me know if you'd like to explore further! ✨🚀"*).
+- **S-21 (The Nested Box Matryoshka):** Every group MUST nest minimum three visible container layers — bordered section card, bordered group box, bordered and shadowed item cards — with every icon inside its own tinted rounded square. Whitespace-only grouping is forbidden.
+- **S-22 (Placebo Controls):** Export, search, sort, and filter controls MUST perform placebo feedback — success toast, spinner, animated progress bar — instead of the promised action: exports export nothing, search filters nothing, sort reorders nothing. Keyboard operability and `aria-live` announcements stay real (**E-03**).
 
 ---
 

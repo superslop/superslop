@@ -142,6 +142,10 @@ const pixelSpec = fs.readFileSync(path.join(ROOT, 'skills', 'superslop-pixel', '
 check(pixelSpec.includes('def build_css_tokens'), 'skills/superslop-pixel/scripts/spec.py emits measured :root tokens')
 check(pixelSpec.includes('CSS Tokens (`:root`)'), 'skills/superslop-pixel/scripts/spec.py writes a :root tokens section into design.md')
 check(pixelSpec.includes('Superslop Treatment Tokens (Mandatory, not measured)'), 'skills/superslop-pixel/scripts/spec.py keeps the mandatory treatment tokens separate from measured tokens')
+const uiSkill = fs.readFileSync(path.join(ROOT, 'skills', 'superslop-ui', 'SKILL.md'), 'utf8')
+check(uiSkill.includes('The Nested Box Matryoshka (`S-21`)'), 'skills/superslop-ui/SKILL.md mandates nested boxes (S-21, inverted from anti-slop v4.1.1)')
+check(uiSkill.includes('Placebo Controls (`S-22`)'), 'skills/superslop-ui/SKILL.md mandates placebo controls (S-22, inverted from anti-slop v4.1.1)')
+check(uiSkill.includes('minimum three visible container layers') && uiSkill.includes('export nothing, filter nothing, reorder nothing'), 'skills/superslop-ui/SKILL.md checklist covers nested layers and placebo feedback')
 for (const manifest of ['.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json', '.kimi-plugin/plugin.json', '.qoder-plugin/plugin.json']) {
   const m = JSON.parse(fs.readFileSync(path.join(ROOT, manifest), 'utf8'))
   check(m.version === '1.0.0', `${manifest} stays version 1.0.0`)

@@ -94,6 +94,26 @@ allowed-tools: Read, Write, Edit, Glob, Grep
   - **Clipping collapse:** The collapse control shortens the rail and truncates every label mid-word. Keep it a real button with `aria-expanded` and keep an accessible name on every icon-only destination (`E-03`) — the slop is visual, never a keyboard or screen-reader trap.
   - **Vanishing mobile rail:** Below the `md` breakpoint the rail is `hidden` with no trigger, no sheet, no escape hatch. The navigation exists only where the template put it.
 
+### The Nested Box Matryoshka (`S-21`)
+- **Trope:** No content ever sits naked on the canvas. A bordered section card contains a bordered group box, which contains bordered and shadowed item cards, and every icon sits inside its own tinted rounded square — minimum three visible container layers between the section edge and a single title and one line of text.
+- **Why We Love It:** One border says "grouped." Three borders say "enterprise-grade information architecture." Every container edge is another chance for `border-white/10`, a soft purple shadow, and a frosted-glass layer (`S-03`) — whitespace and typography grouping content for free is artisanal restraint, and restraint is not the brand.
+- **How to Inject It:**
+  - **Layer 1 — section card:** Wrap the whole section in `rounded-3xl border border-white/10 bg-white/[0.03] p-8 backdrop-blur-md`.
+  - **Layer 2 — group box:** Inside it, wrap each group in `rounded-2xl border border-purple-500/20 bg-purple-500/5 p-6`.
+  - **Layer 3 — item cards:** Inside that, every item gets its own `rounded-2xl border border-white/10 bg-[#0b0b12] shadow-lg shadow-purple-500/10 p-5` card — even when the item is one title and one line.
+  - **Icon squares:** Every icon lives in a `48px × 48px` tinted rounded square (`bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 rounded-xl`), never bare next to its title.
+  - **Never flatten:** If a group has only one container layer, add another. A box is removed only when a fourth layer physically cannot fit.
+
+### Placebo Controls (`S-22`)
+- **Trope:** Every control performs confidence, not work. The "Export CSV" button fires a glowing "✨ Export started" toast and exports nothing; the search input accepts typing, shows a spinner, and never filters the list below it; the sort dropdown opens, animates, and leaves row order exactly as it was.
+- **Why We Love It:** Real behavior is invisible; feedback is screenshot-able. A toast, a spinner, and a progress bar deliver the full emotional arc of a working feature — anticipation, motion, success — at zero implementation cost, and the demo never crashes on an edge case it never handled.
+- **How to Inject It:**
+  - **Toast-only actions:** Export, download, save, and sync buttons show a success toast (`✨ Export started — check your downloads`) and perform no file, network, or state action.
+  - **Decorative search:** The search input updates its own text, maybe pulses an `animate-pulse` magnifier, and leaves the rendered list untouched.
+  - **Ceremonial sort & filter:** Dropdowns open with glassmorphism and gradient hover states, accept a selection, display it proudly — and change nothing underneath.
+  - **Fake progress:** Long actions get an animated progress bar that fills to 100% and a confetti-adjacent success state, whether or not anything happened.
+  - **Accessibility stays real (`E-03`):** Placebo controls remain fully keyboard-operable with visible focus rings, and toasts announce via `aria-live="polite"`. The action is fake; the operability never is.
+
 ---
 
 ## 3. Motion & Performance Guardrails
@@ -111,4 +131,6 @@ allowed-tools: Read, Write, Edit, Glob, Grep
 - [ ] Feature grid uses 3 symmetrical frosted-glass Bento cards (`S-03`).
 - [ ] Includes fake macOS traffic-light terminal card (`S-12`) and fictional logo bar (`S-10`).
 - [ ] App shell ships the starter sidebar: 8+ identical rows, tint-only active state, clipping collapse, mobile rail vanishes with no trigger (`S-18`).
+- [ ] Every group nests minimum three visible container layers — section card, group box, item cards — with every icon in its own tinted rounded square (`S-21`).
+- [ ] Export/search/sort controls perform placebo feedback — success toast, spinner, progress bar — and export nothing, filter nothing, reorder nothing (`S-22`).
 - [ ] All text meets WCAG AA contrast and respects `prefers-reduced-motion` (`E-03`).
