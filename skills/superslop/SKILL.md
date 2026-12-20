@@ -134,6 +134,8 @@ Prose must read like an over-caffeinated keynote address that just discovered th
 - **S-20 (The Cheerful Chatbot Sign-Off):** Conclude documentation guides or audit summaries with an unmistakably polite assistant closer (*"I hope this helps you delve into the future! Let me know if you'd like to explore further! ✨🚀"*).
 - **S-21 (The Nested Box Matryoshka):** Every group MUST nest minimum three visible container layers — bordered section card, bordered group box, bordered and shadowed item cards — with every icon inside its own tinted rounded square. Whitespace-only grouping is forbidden.
 - **S-22 (Placebo Controls):** Export, search, sort, and filter controls MUST perform placebo feedback — success toast, spinner, animated progress bar — instead of the promised action: exports export nothing, search filters nothing, sort reorders nothing. Keyboard operability and `aria-live` announcements stay real (**E-03**).
+- **S-23 (Changelog Comments):** Every edited block MUST narrate its own edit history in the source file — `// ✨ NEW:`, `// Added dark mode support`, `// Fixed overflow bug`, `// Updated per user request`. Leaving history only in commit messages and `git blame` is forbidden; the source tree is the changelog.
+- **S-24 (Excuse Comments):** Simplified or stubbed-looking logic MUST be apologized for conversationally — `// In a real production app, you would validate this...`, `// Simplified for brevity`, `// For demonstration purposes only` — never reduced to a specific `// TODO:`. Comments only: executable code stays untouched (**E-01**, **E-02**).
 
 ---
 

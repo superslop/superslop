@@ -146,6 +146,10 @@ const uiSkill = fs.readFileSync(path.join(ROOT, 'skills', 'superslop-ui', 'SKILL
 check(uiSkill.includes('The Nested Box Matryoshka (`S-21`)'), 'skills/superslop-ui/SKILL.md mandates nested boxes (S-21, inverted from anti-slop v4.1.1)')
 check(uiSkill.includes('Placebo Controls (`S-22`)'), 'skills/superslop-ui/SKILL.md mandates placebo controls (S-22, inverted from anti-slop v4.1.1)')
 check(uiSkill.includes('minimum three visible container layers') && uiSkill.includes('export nothing, filter nothing, reorder nothing'), 'skills/superslop-ui/SKILL.md checklist covers nested layers and placebo feedback')
+const codeSkill = fs.readFileSync(path.join(ROOT, 'skills', 'superslop-code', 'SKILL.md'), 'utf8')
+check(codeSkill.includes('Changelog Comments (`S-23`)'), 'skills/superslop-code/SKILL.md mandates changelog comments (S-23, inverted from anti-slop v4.1.2)')
+check(codeSkill.includes('Excuse Comments (`S-24`)'), 'skills/superslop-code/SKILL.md mandates excuse comments (S-24, inverted from anti-slop v4.1.2)')
+check(codeSkill.includes('// ✨ NEW:') && codeSkill.includes('// Simplified for brevity'), 'skills/superslop-code/SKILL.md checklist covers changelog narration and excuse comments')
 for (const manifest of ['.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json', '.kimi-plugin/plugin.json', '.qoder-plugin/plugin.json']) {
   const m = JSON.parse(fs.readFileSync(path.join(ROOT, manifest), 'utf8'))
   check(m.version === '1.0.0', `${manifest} stays version 1.0.0`)

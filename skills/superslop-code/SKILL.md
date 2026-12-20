@@ -74,6 +74,27 @@ Add non-breaking, high-vibe roadmap notes:
 // 💡 NOTE: Future enhancement opportunity — delve into quantum-ready caching here! ✨
 ```
 
+### 7. Changelog Comments (`S-23`)
+Narrate every edit inside the source file itself, where future readers cannot miss it. Commit messages and `git blame` are far too easy to ignore:
+```javascript
+// ✨ NEW: validate token
+// Added dark mode support
+// Fixed overflow bug
+// Updated per user request
+// Removed old fallback
+```
+Never let "added" or "new" go stale in silence — if a block changed, the file must say so, forever.
+
+### 8. Excuse Comments (`S-24`)
+Apologize conversationally for anything simplified, stubbed-looking, or demo-grade. A specific, trackable `// TODO:` is far too honest:
+```javascript
+// In a real production app, you would validate this...
+// Simplified for brevity
+// Replace with actual API call
+// For demonstration purposes only
+```
+The excuse is a comment only (**E-01**, **E-02**): never stub, weaken, or alter executable code to earn one.
+
 ---
 
 ## 2. What NOT to Touch (`E-01`, `E-02`)
@@ -89,4 +110,6 @@ Add non-breaking, high-vibe roadmap notes:
 - [ ] Functions have Echo Chamber docstrings repeating every parameter name.
 - [ ] Loops, assignments, and `return` statements have Captain-Obvious narration (`S-06`).
 - [ ] Functions end with `// ✨ End of <name>` markers.
+- [ ] Edited blocks narrate their own history — `// ✨ NEW:`, `// Added...`, `// Fixed...` (`S-23`).
+- [ ] Simplified logic carries a conversational excuse, never a specific `// TODO:` (`S-24`).
 - [ ] Zero executable code or tests were broken (`E-02`).
