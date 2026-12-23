@@ -46,9 +46,28 @@ TOOLS = [
 ]
 
 
-def handle_request(req: dict) -> dict | None:
+def _error_reply(req_id, code: int, message: str) -> dict:
+    return {"jsonrpc": "2.0", "id": req_id, "error": {"code": code, "message": message}}
+
+
+def _string_argument(args: dict, name: str) -> str:
+    value = args.get(name)
+    if not isinstance(value, str):
+        raise ValueError(f"{name} is required: a string argument")
+    return value
+
+
+def handle_request(req) -> dict | None:
+    # A batch array or a bare JSON value used to crash the loop and end
+    # the server for the session; answer with an error instead.
+    if not isinstance(req, dict):
+        return _error_reply(None, -32600, "Invalid Request: expected one JSON-RPC object per line")
+    # No "id" means a notification, and JSON-RPC forbids answering one,
+    # even with an error.
+    if "id" not in req:
+        return None
     method = req.get("method")
-    req_id = req.get("id")
+    req_id = req["id"]
     if method == "initialize":
         return {
             "jsonrpc": "2.0",
@@ -59,18 +78,19 @@ def handle_request(req: dict) -> dict | None:
                 "serverInfo": {"name": "superslop-mcp", "version": "1.0.0"},
             },
         }
-    if method == "notifications/initialized":
-        return None
     if method == "tools/list":
         return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": TOOLS}}
     if method == "tools/call":
-        params = req.get("params") or {}
+        params = req.get("params")
+        params = params if isinstance(params, dict) else {}
         name = params.get("name")
-        args = params.get("arguments") or {}
+        args = params.get("arguments", {})
+        if not isinstance(args, dict):
+            return _error_reply(req_id, -32602, "Invalid params: arguments must be an object")
         if name == "superslop_contrast_check":
-            fg = args.get("foreground", "#ffffff")
-            bg = args.get("background", "#09090b")
             try:
+                fg = _string_argument(args, "foreground")
+                bg = _string_argument(args, "background")
                 ratio = slop_check.contrast_ratio(fg, bg)
                 status = "PASS AAA" if ratio >= 7.0 else ("PASS AA" if ratio >= 4.5 else "FAIL")
                 text = f"Contrast {fg} on {bg}: {ratio:.2f}:1 ({status})"
@@ -82,7 +102,14 @@ def handle_request(req: dict) -> dict | None:
                 "result": {"content": [{"type": "text", "text": text}]},
             }
         if name == "superslop_audit_text":
-            sample = args.get("text", "")
+            try:
+                sample = _string_argument(args, "text")
+            except ValueError as exc:
+                return {
+                    "jsonrpc": "2.0",
+                    "id": req_id,
+                    "result": {"content": [{"type": "text", "text": f"Error: {exc}"}], "isError": True},
+                }
             lex = len(slop_check.LEXICON_RE.findall(sample))
             grad = len(slop_check.GRADIENT_RE.findall(sample))
             emo = len(slop_check.EMOJI_RE.findall(sample))
@@ -99,13 +126,15 @@ def handle_request(req: dict) -> dict | None:
                 "id": req_id,
                 "result": {"content": [{"type": "text", "text": summary}]},
             }
-    if req_id is not None:
         return {
             "jsonrpc": "2.0",
             "id": req_id,
-            "error": {"code": -32601, "message": f"Method not found: {method}"},
+            "result": {
+                "content": [{"type": "text", "text": f"Unknown tool: {name}"}],
+                "isError": True,
+            },
         }
-    return None
+    return _error_reply(req_id, -32601, f"Method not found: {method}")
 
 
 def main() -> None:
@@ -116,6 +145,9 @@ def main() -> None:
         try:
             req = json.loads(line)
         except json.JSONDecodeError:
+            resp = _error_reply(None, -32700, "Parse error")
+            sys.stdout.write(json.dumps(resp) + "\n")
+            sys.stdout.flush()
             continue
         resp = handle_request(req)
         if resp is not None:
