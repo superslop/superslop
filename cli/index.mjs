@@ -89,6 +89,46 @@ function copyRecursive(src, dst) {
   }
 }
 
+// Build the new copy beside the skills folder, never in it, so an agent
+// cannot load a half copy, then swap it in: a copy that fails (disk full,
+// permissions) leaves the old skill whole instead of half overwritten.
+function replaceDir(src, dest) {
+  const skillsDir = path.dirname(dest)
+  fs.mkdirSync(skillsDir, { recursive: true })
+  // A symlinked skills folder can sit on another disk, where a rename
+  // from here would fail, so stage beside its real location.
+  const staging = fs.mkdtempSync(
+    path.join(path.dirname(fs.realpathSync(skillsDir)), '.superslop-staging-')
+  )
+  const fresh = path.join(staging, `${path.basename(dest)}-new`)
+  const old = path.join(staging, `${path.basename(dest)}-old`)
+  let keepStaging = false
+  try {
+    copyRecursive(src, fresh)
+    if (fs.existsSync(dest)) fs.renameSync(dest, old)
+    try {
+      fs.renameSync(fresh, dest)
+    } catch (error) {
+      if (fs.existsSync(old)) {
+        try {
+          fs.renameSync(old, dest)
+        } catch {
+          // The staging folder now holds the only copy of the old skill,
+          // so it has to stay where the user can find it.
+          keepStaging = true
+          throw new Error(
+            `Could not update ${dest} (${error.message}). Your previous copy is in ${old}. Move it back to ${dest} to restore it.`,
+            { cause: error }
+          )
+        }
+      }
+      throw error
+    }
+  } finally {
+    if (!keepStaging) fs.rmSync(staging, { recursive: true, force: true })
+  }
+}
+
 function updatePointer(entryPath, skillNames) {
   const start = '<!-- superslop:start -->'
   const end = '<!-- superslop:end -->'
@@ -121,7 +161,7 @@ function installToTarget(baseDir, entryFile, skills, writeEntry = true) {
   for (const sk of skills) {
     const src = path.join(REPO_ROOT, 'skills', sk)
     const dst = path.join(baseDir, sk)
-    copyRecursive(src, dst)
+    replaceDir(src, dst)
     console.log(`  ${c.green}✓${c.reset} Installed ${c.bold}${sk}${c.reset} → ${dst}`)
   }
   if (writeEntry && entryFile) {
