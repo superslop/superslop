@@ -27,13 +27,63 @@ the reference is the failure mode, not the goal.
 """
 import argparse
 import json
+import math
 import pathlib
+import re
 import subprocess
 import sys
 
 SCRIPTS = pathlib.Path(__file__).resolve().parent
 
 CLONE_THRESHOLD = 1.0
+
+SAFE_NAME_RE = re.compile(r"[^A-Za-z0-9_-]+")
+
+
+def _positive_num(val):
+    if isinstance(val, bool) or val in (None, ""):
+        return False
+    try:
+        num = float(val)
+    except (TypeError, ValueError):
+        return False
+    return math.isfinite(num) and num > 0
+
+
+def sanitize_target_name(raw, fallback="base"):
+    if raw is None:
+        return fallback
+    cleaned = SAFE_NAME_RE.sub("-", str(raw).strip()).strip("-_")[:120].strip("-_")
+    return cleaned or fallback
+
+
+def prepare_targets(raw_targets):
+    if not isinstance(raw_targets, list) or not raw_targets:
+        raise ValueError("--batch file must contain a non-empty JSON list of target objects.")
+    prepared = []
+    used = set()
+    for idx, item in enumerate(raw_targets, start=1):
+        if not isinstance(item, dict):
+            raise ValueError(f"--batch target #{idx} must be a JSON object.")
+        raw_name = item.get("name")
+        if raw_name is not None and (isinstance(raw_name, bool) or not isinstance(raw_name, (str, int))):
+            raise ValueError(f"--batch target #{idx} 'name' must be a string.")
+        html, ref = item.get("html"), item.get("ref")
+        if not (isinstance(html, str) and html.strip() and isinstance(ref, str) and ref.strip()):
+            raise ValueError(f"--batch target #{idx} requires non-empty string 'html' and 'ref'.")
+        if not (_positive_num(item.get("width")) and _positive_num(item.get("height"))):
+            raise ValueError(f"--batch target #{idx} requires positive numeric 'width' and 'height'.")
+        if item.get("dsf") is not None and not _positive_num(item.get("dsf")):
+            raise ValueError(f"--batch target #{idx} 'dsf' must be a positive number.")
+        stem = sanitize_target_name(raw_name)[:100].strip("-_") or "base"
+        name = stem
+        suffix = 2
+        while name.lower() in used:
+            name = f"{stem}-{suffix}"
+            suffix += 1
+        used.add(name.lower())
+        prepared.append({**item, "name": name})
+    return prepared
 
 
 def run_step(cmd):
@@ -46,18 +96,28 @@ def run_step(cmd):
 
 
 def check_target(t, work, link_mode):
-    name = t.get("name", "base")
+    work = pathlib.Path(work)
+    work.mkdir(parents=True, exist_ok=True)
+    name = sanitize_target_name(t.get("name"))
     html = t["html"]
     ref = t["ref"]
     w = str(t["width"])
     h = str(t["height"])
-    dsf = str(t.get("dsf", 1.25))
+    dsf = str(1.25 if t.get("dsf") is None else t["dsf"])
     masks = t.get("masks")
-    scroll_y = str(t.get("scroll_y", 0))
+    scroll_y = str(0 if t.get("scroll_y") is None else t["scroll_y"])
     full = bool(t.get("full", False))
 
+    base_dir = work.resolve()
     out_png = work / f"{name}-out.png"
     diff_png = work / f"{name}-diff.png"
+    # Remove any prior outputs first so a failed render cannot fall back to stale PNGs.
+    for p in (out_png, diff_png):
+        if p.is_symlink():
+            p.unlink()
+        if p.resolve().parent != base_dir:
+            raise ValueError(f"Target output path escapes work directory: {name!r}")
+        p.unlink(missing_ok=True)
     print(f"================ GATE [{name}] (superslop) ================")
 
     rc_r, _ = run_step([
@@ -66,6 +126,12 @@ def check_target(t, work, link_mode):
         *([ "--full"] if full else ["--scroll-y", scroll_y]),
         "--strict",
     ])
+    if not out_png.is_file() or out_png.stat().st_size == 0:
+        out_png.unlink(missing_ok=True)
+        rc_r = rc_r or 1
+        print(f"render did not write {out_png}; skipping diff and slop-gate.")
+        print(f"RESULT [{name}]: FAIL (render={rc_r}, clone=FAIL, slop-gate=1)")
+        return False
 
     diff_cmd = [
         str(SCRIPTS / "diff.py"), ref, str(out_png),
@@ -102,7 +168,7 @@ def check_target(t, work, link_mode):
     return ok
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("html", nargs="?")
     ap.add_argument("ref", nargs="?")
@@ -116,24 +182,30 @@ def main():
     ap.add_argument("--exact-pixel", action="store_true", help="Accepted for compatibility; fidelity modes do not exist here")
     ap.add_argument("--batch", help="JSON list of targets to verify in one run")
     ap.add_argument("--work", default=".superslop-pixel")
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
 
     if a.exact_pixel:
         print("note: --exact-pixel is a fidelity flag; superslop-pixel ignores it — the slop gate applies instead.")
 
-    work = pathlib.Path(a.work)
-    work.mkdir(parents=True, exist_ok=True)
-
-    if a.batch:
-        targets = json.loads(pathlib.Path(a.batch).read_text(encoding="utf-8-sig"))
+    if a.batch is not None:
+        try:
+            raw_targets = json.loads(pathlib.Path(a.batch).read_text(encoding="utf-8-sig"))
+            targets = prepare_targets(raw_targets)
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            ap.error(str(exc))
     else:
-        if not (a.html and a.ref and a.width and a.height):
+        if not (a.html and a.ref and _positive_num(a.width) and _positive_num(a.height)):
             ap.error("Provide <html> <ref.png> --width W --height H, or --batch targets.json")
+        if not _positive_num(a.dsf):
+            ap.error("--dsf must be a positive number")
         targets = [{
             "name": "base", "html": a.html, "ref": a.ref,
             "width": a.width, "height": a.height, "dsf": a.dsf,
             "masks": a.masks, "scroll_y": a.scroll_y, "full": a.full,
         }]
+
+    work = pathlib.Path(a.work)
+    work.mkdir(parents=True, exist_ok=True)
 
     results = [check_target(t, work, a.link) for t in targets]
     all_ok = all(results)
